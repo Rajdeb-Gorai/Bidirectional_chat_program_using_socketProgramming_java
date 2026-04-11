@@ -6,17 +6,38 @@ import java.io.*;
 class Sender extends Thread{
     private PrintWriter send;
     private Scanner sc;
+    private Random rand;
 
     public Sender(PrintWriter send){
         this.send = send;
         this.sc = new Scanner(System.in);
+        this.rand = new Random();
     }
 
     public void run(){
         try{
             while(true){
                 String msg = sc.nextLine();
-                send.println(msg);
+                System.out.println();
+
+                int size = msg.length();
+                int i = 1;
+
+                while(i <= size){
+                    boolean choice = rand.nextBoolean();
+                    System.out.println("Frame " + i + " sent...");
+                    if(choice){
+                        send.println(msg.charAt(i-1));
+                        System.out.println("ACK Recieved for frame " + i);
+                        i = i+1;
+                    }
+                    else{                       
+                        System.out.println("ACK not recieved for frame " + i + "\nRetransmitting frame " + i + "...");
+                    }
+                }
+                send.println("///");
+                System.out.println("Full message Transmitted\n");
+
 
                 if(msg.equals("EXIT")){
                     System.out.println("Chat has ended...");
@@ -40,13 +61,31 @@ class Reciever extends Thread{
     public void run(){
         try{
             while(true){
-                String msg = recieve.readLine();
+                ArrayList<String> characters = new ArrayList<>();
+                int i = 1;
+                System.out.println();
+
+                while(true){
+                    String fragments = recieve.readLine();
+                    if(fragments.equals("///")){
+                        break;
+                    }
+                    characters.add(fragments);
+                    System.out.println("Ack " + i + " sent successfully ");
+                    i++;
+                }
+
+                StringBuilder sb = new StringBuilder();
+                for(String s : characters){
+                    sb.append(s);
+                }
+                String msg = sb.toString();
 
                 if(msg.equals("EXIT")){
                     System.out.println("chat ended...");
                     break;
                 }
-                System.out.println("[peer] " + msg);
+                System.out.println("\n[peer] " + msg);
             }
         }
         catch(IOException e){
@@ -54,6 +93,8 @@ class Reciever extends Thread{
         }
     }
 }
+
+
 
 public class chat {
     public static void main(String[] args){
